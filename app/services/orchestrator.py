@@ -114,6 +114,7 @@ def run_calculation(
         }
 
     except Exception as e:
+        db.rollback()
         run.status = "FAILED"
         run.finished_at = datetime.now(UTC)
         run.error_message = str(e)
