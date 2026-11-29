@@ -65,7 +65,7 @@ def generate_llm_suggestions(
         select(WorkHistory)
         .where(WorkHistory.client_id == client_id)
         .order_by(WorkHistory.spent_on.desc())
-        .limit(200)
+        .limit(settings.llm_history_entry_limit)
     ).scalars().all()
 
     # краткая выжимка по видам деятельности

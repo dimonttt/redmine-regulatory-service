@@ -1,10 +1,11 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, Depends
 
 from app import scheduler
 from app.api.health import router as health_router
 from app.api.runs import router as runs_router
 from app.api.suggestions import router as suggestions_router
 from app.api.auth import router as auth_router
+from app.api.auth import get_current_user
 from app.scheduler import start_scheduler
 from app.services.email_sender import send_report_email
 from app.services.calculation import calculate_client_hours
@@ -37,14 +38,14 @@ def root():
     return {"service": "redmine-regulatory-service", "version": "0.1.0"}
 
 @app.get("/test-scheduler")
-def test_scheduler():
+def test_scheduler(user: str = Depends(get_current_user)):
     from app.scheduler import scheduled_run
     scheduled_run()
     return {"status": "scheduler executed"}
 
 
 @app.get("/api/send-report")
-def send_manual_report(period_year: int = 2026, period_month: int = 10):
+def send_manual_report(period_year: int = 2026, period_month: int = 10, user: str = Depends(get_current_user)):
     # формирование и отправка отчета на почту
     db = SessionLocal()
     try:

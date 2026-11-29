@@ -16,6 +16,7 @@ class Settings(BaseSettings):
     llm_model: str = "qwen2.5:7b"
     llm_max_suggestions: int = 3
     llm_max_hours_per_suggestion: int = 8
+    llm_history_entry_limit: int = 200
 
     secret_key: str = "super-secret-key-for-my-service-12345"
     admin_username: str = "admin"
