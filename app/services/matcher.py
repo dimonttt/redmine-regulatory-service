@@ -6,6 +6,7 @@ from sqlalchemy.orm import Session
 from app.models.client import Client
 from app.models.regulatory_work import RegulatoryWork
 from app.models.work_history import WorkHistory
+from app.utils.date_utils import get_period_end
 
 
 def select_works_for_client(
@@ -21,10 +22,7 @@ def select_works_for_client(
     у этого клиента за указанный период.
     """
     period_start = date(period_year, period_month, 1)
-    if period_month == 12:
-        period_end = date(period_year + 1, 1, 1)
-    else:
-        period_end = date(period_year, period_month + 1, 1)
+    period_end = get_period_end(period_year, period_month + 1, 1)
 
     # Работы, которые уже выполнялись у этого клиента в этом периоде
     already_done_ids = set(

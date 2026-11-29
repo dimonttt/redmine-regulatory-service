@@ -7,6 +7,7 @@ from app.models.client import Client
 from app.models.monthly_aggregate import MonthlyAggregate
 from app.models.planned_hours import PlannedHours
 from app.models.work_history import WorkHistory
+from app.utils.date_utils import get_period_end
 
 # считает фактические часы по каждому клиенту за указанный месяц
 # возвращает список клиентов с недостатком
@@ -16,10 +17,7 @@ def calculate_client_hours(
     period_month: int,
 ) -> list[dict]:
     period_start = date(period_year, period_month, 1)
-    if period_month == 12:
-        period_end = date(period_year + 1, 1, 1)
-    else:
-        period_end = date(period_year, period_month + 1, 1)
+    period_end = get_period_end(period_year, period_month)
 
     actual_subq = (
         select(

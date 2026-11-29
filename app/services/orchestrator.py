@@ -10,6 +10,7 @@ from app.services.calculation import calculate_client_hours
 from app.services.llm_generation import generate_llm_suggestions
 from app.services.matcher import select_works_for_client
 from app.services.sync import sync_clients, sync_time_entries
+from app.utils.date_utils import get_period_end
 
 logger = logging.getLogger(__name__)
 def run_calculation(
@@ -32,10 +33,7 @@ def run_calculation(
     try:
         # синхронизация
         sync_clients(db)
-        if period_month == 12:
-            period_end = date(period_year + 1, 1, 1)
-        else:
-            period_end = date(period_year, period_month + 1, 1)
+        period_end = get_period_end(period_year, period_month + 1, 1)
         sync_time_entries(db, date(period_year, period_month, 1), period_end)
         
         from app.services.sync import sync_monthly_aggregates

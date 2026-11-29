@@ -9,6 +9,8 @@ from app.redmine.client import redmine_client
 from app.models.monthly_aggregate import MonthlyAggregate
 from sqlalchemy import func
 
+from app.utils.date_utils import get_period_end
+
 def sync_clients(db: Session) -> dict:
     # Синхронизирует проекты Redmine в таблицу clients
     projects = redmine_client.get_projects_all()
@@ -139,10 +141,7 @@ def sync_monthly_aggregates(db: Session, period_year: int, period_month: int) ->
 
     from datetime import date
     period_start = date(period_year, period_month, 1)
-    if period_month == 12:
-        period_end = date(period_year + 1, 1, 1)
-    else:
-        period_end = date(period_year, period_month + 1, 1)
+    period_end = get_period_end(period_year, period_month + 1, 1)
 
     # Группируем часы по клиентам за период
     results = db.execute(
