@@ -12,6 +12,7 @@ from app.services.calculation import calculate_client_hours
 from app.models.suggestion import Suggestion
 from sqlalchemy import select
 from app.db import SessionLocal
+from app.models.calculation_run import CalculationRun
 
 from contextlib import asynccontextmanager
 
@@ -45,22 +46,40 @@ def test_scheduler(user: str = Depends(get_current_user)):
 
 
 @app.get("/api/send-report")
-def send_manual_report(period_year: int = 2026, period_month: int = 10, user: str = Depends(get_current_user)):
-    # формирование и отправка отчета на почту
+def send_manual_report(
+    period_year: int = 2026, 
+    period_month: int = 10,
+    user: str = Depends(get_current_user)
+):
+    # формирует и отправляет отчет на почту вручную
     db = SessionLocal()
     try:
-        # последний запуск за указанный период (или создание нового)
+        # поиск последнего успешного запуска за период
+        last_run = db.execute(
+            select(CalculationRun)
+            .where(CalculationRun.period_year == period_year)
+            .where(CalculationRun.period_month == period_month)
+            .where(CalculationRun.status == "COMPLETED")
+            .order_by(CalculationRun.id.desc())
+            .limit(1)
+        ).scalar_one_or_none()
+
+        run_id = last_run.id if last_run else None
+
+        # подсчет выработки
         calc_results = calculate_client_hours(db, period_year, period_month)
         clients_data = []
         
         for r in calc_results:
-            # поиск предложения для клиента
-            suggestions = db.execute(
-                select(Suggestion)
-                .where(Suggestion.client_id == r["client_id"])
-                .order_by(Suggestion.id.desc())
-                .limit(10)
-            ).scalars().all()
+            # взятие предложения только из этого запуска
+            if run_id:
+                suggestions = db.execute(
+                    select(Suggestion)
+                    .where(Suggestion.calculation_run_id == run_id)
+                    .where(Suggestion.client_id == r["client_id"])
+                ).scalars().all()
+            else:
+                suggestions = []
             
             clients_data.append({
                 "name": r["client_name"],
