@@ -2,6 +2,7 @@ import logging
 
 from datetime import date, datetime, UTC
 
+from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
 from app.models.calculation_run import CalculationRun
@@ -11,6 +12,7 @@ from app.services.llm_generation import generate_llm_suggestions
 from app.services.matcher import select_works_for_client
 from app.services.sync import sync_clients, sync_time_entries
 from app.utils.date_utils import get_period_end
+from app.services.sync import sync_monthly_aggregates
 
 logger = logging.getLogger(__name__)
 def run_calculation(
@@ -33,16 +35,27 @@ def run_calculation(
     try:
         # синхронизация
         sync_clients(db)
-        period_end = get_period_end(period_year, period_month + 1, 1)
+        period_end = get_period_end(period_year, period_month)
         sync_time_entries(db, date(period_year, period_month, 1), period_end)
         
-        from app.services.sync import sync_monthly_aggregates
+        
         sync_monthly_aggregates(db, period_year, period_month)
 
         # расчёт
         results = calculate_client_hours(db, period_year, period_month)
         problematic = [r for r in results if r["below_threshold"]]
 
+        # Удаляем старые предложения для этого запуска (если перезапуск)
+        db.execute(
+            delete(Suggestion)
+            .where(Suggestion.calculation_run_id.in_(
+                select(CalculationRun.id)
+                .where(CalculationRun.period_year == period_year)
+                .where(CalculationRun.period_month == period_month)
+            ))
+        )
+        db.commit()
+        
         # подбор + LLM
         total_suggestions = 0
         for r in problematic:

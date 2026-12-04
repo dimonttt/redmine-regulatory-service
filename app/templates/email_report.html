@@ -34,12 +34,30 @@
             </table>
             {% if client. suggestions %}
             <table>
-                <tr><th>Работа</th><th>Часы</th><th>Обоснование</th></tr>
+                <tr>
+                    <th>Работа</th>
+                    <th>Источник</th>
+                    <th>Часы</th>
+                    <th>Описание / Обоснование</th>
+                </tr>
                 {% for s in client.suggestions %}
                 <tr>
                     <td>{{ s.title }}</td>
+                    <td>
+                        {% if s.source == 'LLM' %}
+                            <span style="color: #8e44ad; font-weight: bold;">[AI]</span>
+                        {% else %}
+                            <span style="color: #2980b9;">Типовая</span>
+                        {% endif %}
+                    </td>
                     <td>{{ s.estimated_hours }}</td>
-                    <td>{{ s.reason }}</td>
+                    <td>
+                        {% if s.source == 'LLM' %}
+                            <i>{{ s.reason }}</i>
+                        {% else %}
+                            {{ s.description or 'Регламентная работа' }}
+                        {% endif %}
+                    </td>
                 </tr>
                 {% endfor %}
             </table>

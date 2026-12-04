@@ -22,7 +22,7 @@ def select_works_for_client(
     у этого клиента за указанный период.
     """
     period_start = date(period_year, period_month, 1)
-    period_end = get_period_end(period_year, period_month + 1, 1)
+    period_end = get_period_end(period_year, period_month)
 
     # Работы, которые уже выполнялись у этого клиента в этом периоде
     already_done_ids = set(

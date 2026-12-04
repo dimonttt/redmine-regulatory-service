@@ -141,7 +141,7 @@ def sync_monthly_aggregates(db: Session, period_year: int, period_month: int) ->
 
     from datetime import date
     period_start = date(period_year, period_month, 1)
-    period_end = get_period_end(period_year, period_month + 1, 1)
+    period_end = get_period_end(period_year, period_month)
 
     # Группируем часы по клиентам за период
     results = db.execute(

@@ -39,8 +39,16 @@ def scheduled_run():
                 "actual_hours": r["actual_hours"],
                 "deficit_hours": r["deficit_hours"],
                 "below_threshold": r["below_threshold"],
-                "suggestions": [{"title": s.title, "estimated_hours": s.estimated_hours, "reason": s.reason}
-                                for s in suggestions
+                "suggestions": [
+                    {
+                        "title": s.title, 
+                        "estimated_hours": s.estimated_hours, 
+                        "reason": s.reason,
+                        "source": s.source,
+                        "description": s.description,
+                    }
+
+                    for s in suggestions
                 ],
             })
 

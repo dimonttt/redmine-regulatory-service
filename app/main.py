@@ -13,7 +13,8 @@ from app.models.suggestion import Suggestion
 from sqlalchemy import select
 from app.db import SessionLocal
 from app.models.calculation_run import CalculationRun
-
+import time
+from fastapi import Request
 from contextlib import asynccontextmanager
 
 @asynccontextmanager
@@ -28,6 +29,15 @@ app = FastAPI(
     version="0.1.0",
     lifespan=lifespan,
 )
+
+@app.middleware("http")
+async def add_process_time_header(request: Request, call_next):
+    start_time = time.time()
+    response = await call_next(request)
+    process_time = time.time() - start_time
+    print(f"PROFILING: {request.method} {request.url.path} took {process_time:.2f} sec")
+    response.headers["X-Process-Time"] = str(process_time)
+    return response
 
 app.include_router(health_router)
 app.include_router(runs_router)
@@ -88,7 +98,13 @@ def send_manual_report(
                 "deficit_hours": r["deficit_hours"],
                 "below_threshold": r["below_threshold"],
                 "suggestions": [
-                    {"title": s.title, "estimated_hours": s.estimated_hours, "reason": s.reason}
+                    {
+                        "title": s.title, 
+                        "estimated_hours": s.estimated_hours, 
+                        "reason": s.reason,
+                        "source": s.source,
+                        "description": s.description,
+                    }
                     for s in suggestions
                 ],
             })
